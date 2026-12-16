@@ -421,14 +421,44 @@ def _ideal_pixels(
 # ─────────────────────────────────────────────────────────────────────────────
 # Figure utilities (private)
 # ─────────────────────────────────────────────────────────────────────────────
+class _MissingClass:
+    """Stand-in for a pickled object whose class greg cannot import.
+
+    Accepts whatever arguments and state the pickle gives it, so the rest of
+    the figure still loads.
+    """
+
+    def __init__(self, *args, **kwargs):
+        pass
+
+
+class _TolerantUnpickler(pickle.Unpickler):
+    """Unpickler that replaces classes from packages greg lacks with stand-ins.
+
+    daplis saves figures with whatever styling it uses at the time, for
+    example a layout engine from komorebi_mpl. Those objects only style the
+    figure; the data greg reads (lines, legend) never depends on them.
+    """
+
+    def find_class(self, module, name):
+        try:
+            return super().find_class(module, name)
+        except (ImportError, AttributeError):
+            return type(name, (_MissingClass,), {"__module__": module})
+
+
 def _load_pickle_fig(pkl_file) -> plt.Figure:
     """Return a matplotlib Figure from a file path or a BytesIO object."""
     if hasattr(pkl_file, "read"):
         pkl_file.seek(0)
-        fig = pickle.load(pkl_file)
+        fig = _TolerantUnpickler(pkl_file).load()
     else:
         with open(pkl_file, "rb") as fh:
-            fig = pickle.load(fh)
+            fig = _TolerantUnpickler(fh).load()
+    # A layout engine whose class was missing cannot run: drop it and keep
+    # the axes where the figure was saved with them.
+    if isinstance(getattr(fig, "_layout_engine", None), _MissingClass):
+        fig._layout_engine = None
     return fig
 
 
