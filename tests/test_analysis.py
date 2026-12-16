@@ -27,6 +27,43 @@ def test_peaks_read_from_pickle(sensor_pickle, lines):
     assert ac.extract_pixels_from_legend(sensor_pickle) == [r["pixel"] for r in rows]
 
 
+def test_pickle_with_unavailable_style_package(tmp_path, lines, monkeypatch):
+    """daplis figures carry a komorebi_mpl layout engine greg may not have."""
+    import io
+    import pickle
+    import sys
+    import types
+
+    from matplotlib.layout_engine import LayoutEngine
+    from conftest import make_sensor_figure
+
+    mod = types.ModuleType("absent_style_pkg")
+
+    class StyleLayout(LayoutEngine):
+        _adjust_compatible = True
+        _colorbar_gridspec = False
+
+        def execute(self, fig):
+            pass
+
+    StyleLayout.__module__ = mod.__name__
+    StyleLayout.__qualname__ = "StyleLayout"
+    mod.StyleLayout = StyleLayout
+    monkeypatch.setitem(sys.modules, mod.__name__, mod)
+
+    fig = make_sensor_figure(lines)
+    fig.set_layout_engine(StyleLayout())
+    path = tmp_path / "styled.pickle"
+    path.write_bytes(pickle.dumps(fig))
+    monkeypatch.delitem(sys.modules, mod.__name__)  # greg's env lacks it
+
+    loaded = ac._load_pickle_fig(path)
+    assert loaded.get_layout_engine() is None
+    loaded.savefig(io.BytesIO(), format="png")  # still draws
+    assert ac.extract_pixels_from_legend(path) == sorted(
+        round(px_of(wl)) for wl in lines)
+
+
 # ── Duplicate peaks ──────────────────────────────────────────────────────────
 def test_close_peaks_keep_the_strongest():
     pixels = [19, 63, 81, 371, 373]
