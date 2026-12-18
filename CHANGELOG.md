@@ -9,11 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **Spectrometer Analysis — Plots E and F no longer mirror the spectrum.**
-  When the reference pixels run right to left (wavelength falling with pixel
-  number), the wavelength axis of the Ideal Spectrum Overlay and the Gaussian
-  Fit is now flipped, so every peak sits on the same side as in the original
-  pixel plot. Calibrations running left to right are drawn as before.
+- **Spectrometer Analysis — Plots E and F keep the layout of the pixel plot.**
+  The Ideal Spectrum Overlay and the Gaussian Fit now show every line where
+  it is on the original sensor plot; only the wavelength numbers follow the
+  reference pixels. When the wavelength falls with pixel number, the axis
+  reads high to low from left to right. Before, the lines were re-ordered
+  so the axis always rose to the right.
 - **Gaussian Fit σ labels are readable.** The σ annotations on Plot F are now
   drawn at 85 % of the plot font size (was about 60 %).
 
