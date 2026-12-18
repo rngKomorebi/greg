@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-18
+
+### Fixed
+
+- **Spectrometer Analysis — Plots E and F no longer mirror the spectrum.**
+  When the reference pixels run right to left (wavelength falling with pixel
+  number), the wavelength axis of the Ideal Spectrum Overlay and the Gaussian
+  Fit is now flipped, so every peak sits on the same side as in the original
+  pixel plot. Calibrations running left to right are drawn as before.
+- **Gaussian Fit σ labels are readable.** The σ annotations on Plot F are now
+  drawn at 85 % of the plot font size (was about 60 %).
+
 ## [0.2.0] - 2026-12-16
 
 ### Fixed
