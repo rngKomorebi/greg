@@ -161,7 +161,7 @@ def test_run_with_full_reference_spectrum(sensor_pickle):
 ])
 def test_wavelength_plots_keep_pixel_orientation(ref_px, inverted):
     """Plots E and F must show peaks on the same side as the pixel plot, so a
-    right-to-left calibration flips the wavelength axis instead of mirroring."""
+    right-to-left calibration reverses the axis numbers, not the lines."""
     x = np.arange(256, dtype=float)
     popt = [10.0, 30.0, 1.2, 0.1]
     y = ac._gaussian_model(x, *popt)

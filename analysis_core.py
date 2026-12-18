@@ -611,10 +611,12 @@ def _wl_decreases_with_pixel(ref_pixels) -> bool:
 
 
 def _match_pixel_orientation(ax: plt.Axes, ref_pixels) -> None:
-    """Flip a wavelength x-axis so peaks sit where they do on the pixel axis.
+    """Keep the layout of the pixel plot on a wavelength x-axis.
 
-    Without this, a calibration whose wavelength falls with pixel number is
-    drawn mirrored relative to the sensor (pixel) plot.
+    Every line stays where it is on the sensor (pixel) plot; only the
+    direction of the wavelength numbers follows the reference pixels. When
+    the wavelength falls with pixel number, the axis runs high to low from
+    left to right.
     """
     if _wl_decreases_with_pixel(ref_pixels):
         ax.invert_xaxis()
