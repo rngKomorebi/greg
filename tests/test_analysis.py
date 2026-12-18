@@ -152,3 +152,19 @@ def test_run_with_full_reference_spectrum(sensor_pickle):
     )
     assert len(r["matched"]) >= 2
     assert r["plot_errors"] == {}
+
+
+# ── Wavelength-axis orientation ──────────────────────────────────────────────
+@pytest.mark.parametrize("ref_px, inverted", [
+    ([16.0, 33.5], False),   # wavelength rises with pixel number
+    ([239.0, 221.5], True),  # wavelength falls with pixel number (mirrored)
+])
+def test_wavelength_plots_keep_pixel_orientation(ref_px, inverted):
+    """Plots E and F must show peaks on the same side as the pixel plot, so a
+    right-to-left calibration flips the wavelength axis instead of mirroring."""
+    x = np.arange(256, dtype=float)
+    popt = [10.0, 30.0, 1.2, 0.1]
+    y = ac._gaussian_model(x, *popt)
+    fig = ac.plot_gaussian_fit(x, y, popt, scale_nm_per_px=0.11, ref_pixels=ref_px)
+    assert bool(fig.axes[0].xaxis_inverted()) == inverted
+    assert bool(ac._wl_decreases_with_pixel(ref_px)) == inverted

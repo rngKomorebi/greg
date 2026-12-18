@@ -601,6 +601,25 @@ def _px_to_wl(pixels, ref_pixels) -> np.ndarray:
     return a * np.asarray(pixels, float) + b
 
 
+def _wl_decreases_with_pixel(ref_pixels) -> bool:
+    """True when the two-point calibration runs right-to-left on the sensor.
+
+    _REF_WL1 < _REF_WL2, so the wavelength falls with pixel number exactly
+    when ref_pixels[0] > ref_pixels[1].
+    """
+    return (_REF_WL2 - _REF_WL1) / (ref_pixels[1] - ref_pixels[0]) < 0
+
+
+def _match_pixel_orientation(ax: plt.Axes, ref_pixels) -> None:
+    """Flip a wavelength x-axis so peaks sit where they do on the pixel axis.
+
+    Without this, a calibration whose wavelength falls with pixel number is
+    drawn mirrored relative to the sensor (pixel) plot.
+    """
+    if _wl_decreases_with_pixel(ref_pixels):
+        ax.invert_xaxis()
+
+
 def _normalise_arrays(ys) -> Tuple[List[np.ndarray], float]:
     """Subtract the joint median background and scale every array to the joint max.
 
@@ -726,7 +745,7 @@ def _annotate_sigma_labels(
         (float(popt[3 * i + 1]), float(popt[3 * i + 2]), float(popt[3 * i]))
         for i in range(n)
     )
-    fs = 0.55 * plt.rcParams["font.size"] + 2
+    fs = 0.85 * plt.rcParams["font.size"]
     dy, offset = 0.09, 0.04 * xr
     placed: list = []
     box_style = dict(
@@ -994,6 +1013,7 @@ def plot_ideal_spectrum(
         use_wl = ref_pixels is not None and len(ref_pixels) >= 2
         if use_wl:
             _remap_to_wavelength(ax, ref_pixels)
+            _match_pixel_orientation(ax, ref_pixels)
         _normalize_lines(ax)
 
         gaussians = _ideal_gaussians(
@@ -1124,9 +1144,11 @@ def plot_gaussian_fit(
             borderaxespad=0.5,
         )
 
-        # Remap popt peak centres to wavelength space before annotating
+        # Remap popt peak centres to wavelength space before annotating.
+        # Flip first: the σ labels are placed from the final x-limits.
         popt_ann = list(popt)
         if use_wl:
+            _match_pixel_orientation(ax, ref_pixels)
             for i in range(0, len(popt) - 1, 3):
                 popt_ann[i + 1] = float(
                     _px_to_wl([popt[i + 1]], ref_pixels)[0]
